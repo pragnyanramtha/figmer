@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState , useEffect } from 'react';
 import { Navigation } from './components/Navigation';
 import { HomePage } from './components/pages/HomePage';
 import { AboutPage } from './components/pages/AboutPage';
@@ -6,9 +6,19 @@ import { ProcessPage } from './components/pages/ProcessPage';
 import { ServicesPage } from './components/pages/ServicesPage';
 import { ContactPage } from './components/pages/ContactPage';
 import { Chatbot } from './components/Chatbot';
+import { makeCrosshairCursor } from './assets/customCursor.ts';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('Home');
+
+  useEffect(() => {
+    const cursorURL = makeCrosshairCursor();
+    document.body.style.cursor = `url(${cursorURL}) 16 16, auto`;
+
+    return () => {
+      document.body.style.cursor = 'auto';
+    };
+  }, []);
 
   const renderPage = () => {
     switch (currentPage) {
@@ -30,11 +40,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation currentPage={currentPage} onPageChange={setCurrentPage} />
-      
-      <main>
-        {renderPage()}
-      </main>
-
+      <main>{renderPage()}</main>
       <Chatbot />
     </div>
   );

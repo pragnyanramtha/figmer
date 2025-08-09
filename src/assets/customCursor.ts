@@ -1,31 +1,72 @@
-export function makeCrosshairCursor(): string {
-    const size = 32;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
+import React, { useEffect, useState } from "react";
 
-    if (!ctx) return '';
-
-    ctx.strokeStyle = '#000'; // black
-    ctx.lineWidth = 2;
-
-    // Cross lines
-    ctx.beginPath();
-    ctx.moveTo(size / 2, 0);
-    ctx.lineTo(size / 2, size);
-    ctx.moveTo(0, size / 2);
-    ctx.lineTo(size, size / 2);
-    ctx.stroke();
-
-    // Center square
-    const squareSize = 6;
-    ctx.strokeRect(
-        (size - squareSize) / 2,
-        (size - squareSize) / 2,
-        squareSize,
-        squareSize
-    );
-
-    return canvas.toDataURL('image/png');
+interface Position {
+  x: number;
+  y: number;
 }
+
+const CrosshairCursor: React.FC = () => {
+  const [pos, setPos] = useState<Position>({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setPos({ x: e.clientX, y: e.clientY });
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, []);
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        pointerEvents: "none", // Let clicks pass through
+        width: "100%",
+        height: "100%",
+        zIndex: 9999,
+      }}
+    >
+      {/* Vertical line */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: `${pos.x}px`,
+          width: "1px",
+          height: "100%",
+          background: "rgba(0, 0, 0, 0.6)",
+        }}
+      />
+      {/* Horizontal line */}
+      <div
+        style={{
+          position: "absolute",
+          top: `${pos.y}px`,
+          left: 0,
+          width: "100%",
+          height: "1px",
+          background: "rgba(0, 0, 0, 0.6)",
+        }}
+      />
+      {/* Center square */}
+      <div
+        style={{
+          position: "absolute",
+          top: `${pos.y - 4}px`,
+          left: `${pos.x - 4}px`,
+          width: "8px",
+          height: "8px",
+          border: "1px solid rgba(0, 0, 0, 0.8)",
+          background: "white",
+        }}
+      />
+    </div>
+  );
+};
+
+export default CrosshairCursor;
